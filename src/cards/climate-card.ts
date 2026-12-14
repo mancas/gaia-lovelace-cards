@@ -239,7 +239,9 @@ export class ClimateCard extends LitElement {
   }
 
   getGridOptions(): GridOptions {
-    return { columns: 12, rows: 4, min_columns: 6, min_rows: 3 };
+    // 'auto' so the card grows when the mode chips wrap on narrow screens
+    // (phones, large text) instead of spilling onto the card below.
+    return { columns: 12, rows: 'auto', min_columns: 6 };
   }
 
   private get _entity() {

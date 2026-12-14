@@ -1,6 +1,11 @@
 import { LitElement, html, css, svg, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import type { HomeAssistant, SensorGaugeCardConfig, SensorGaugeEntityConfig } from '../types.js';
+import type {
+  HomeAssistant,
+  SensorGaugeCardConfig,
+  SensorGaugeEntityConfig,
+  GridOptions,
+} from '../types.js';
 import { prettify } from '../helpers.js';
 
 const DEFAULT_THRESHOLDS = [
@@ -265,13 +270,19 @@ export class SensorGaugeCard extends LitElement {
   static styles = css`
     :host {
       display: block;
+      height: 100%;
     }
     ha-card {
       padding: 16px;
+      box-sizing: border-box;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 8px;
+      /* Never paint over neighbouring cards if a fixed row count is forced. */
+      overflow: hidden;
     }
     .gauges-grid {
       display: grid;
@@ -362,6 +373,16 @@ export class SensorGaugeCard extends LitElement {
 
   static getConfigElement() {
     return document.createElement('custom-sensor-gauge-card-editor');
+  }
+
+  getCardSize() {
+    return 3;
+  }
+
+  getGridOptions(): GridOptions {
+    // Circular gauges need ~200px; let the sections grid size the row to the
+    // content so it doesn't overflow on phones or with larger system fonts.
+    return { columns: 6, rows: 'auto', min_columns: 3 };
   }
 
   static getStubConfig(hass?: HomeAssistant): Omit<SensorGaugeCardConfig, 'type'> {
